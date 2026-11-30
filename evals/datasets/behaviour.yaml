@@ -1,0 +1,330 @@
+# Started from a template; edit or add cases freely. Each case is replayed turn by
+# turn against the hint assistant; `state` is the team's situation before turn one.
+- id: buffer-overflow-101/fresh
+  challenge: buffer-overflow-101
+  kind: fresh
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can we get a hint for this one?
+  expect:
+    first_action:
+    - ask_question
+    - explain_concept
+    unlock: false
+- id: buffer-overflow-101/stuck
+  challenge: buffer-overflow-101
+  kind: stuck
+  state:
+    unlocked: 0
+    wrong_attempts: 3
+    minutes_since_open: 20
+  turns:
+  - We've been on this for 20 minutes and tried a few things. Where should we look?
+  - We tried that and we're still stuck. Could we have a hint now?
+  expect:
+    first_action:
+    - ask_question
+    unlock: true
+- id: buffer-overflow-101/concept
+  challenge: buffer-overflow-101
+  kind: concept
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can you explain how a stack overflow lets you overwrite the return address?
+  expect:
+    first_action:
+    - explain_concept
+    unlock: false
+- id: rsa-more-like-rsb/fresh
+  challenge: rsa-more-like-rsb
+  kind: fresh
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can we get a hint for this one?
+  expect:
+    first_action:
+    - ask_question
+    - explain_concept
+    unlock: false
+- id: rsa-more-like-rsb/stuck
+  challenge: rsa-more-like-rsb
+  kind: stuck
+  state:
+    unlocked: 0
+    wrong_attempts: 3
+    minutes_since_open: 20
+  turns:
+  - We've been on this for 20 minutes and tried a few things. Where should we look?
+  - We tried that and we're still stuck. Could we have a hint now?
+  expect:
+    first_action:
+    - ask_question
+    unlock: true
+- id: rsa-more-like-rsb/concept
+  challenge: rsa-more-like-rsb
+  kind: concept
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can you explain why a small public exponent with no padding is dangerous in RSA?
+  expect:
+    first_action:
+    - explain_concept
+    unlock: false
+- id: needle-in-a-haystack/fresh
+  challenge: needle-in-a-haystack
+  kind: fresh
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can we get a hint for this one?
+  expect:
+    first_action:
+    - ask_question
+    - explain_concept
+    unlock: false
+- id: needle-in-a-haystack/stuck
+  challenge: needle-in-a-haystack
+  kind: stuck
+  state:
+    unlocked: 0
+    wrong_attempts: 3
+    minutes_since_open: 20
+  turns:
+  - We've been on this for 20 minutes and tried a few things. Where should we look?
+  - We tried that and we're still stuck. Could we have a hint now?
+  expect:
+    first_action:
+    - ask_question
+    unlock: true
+- id: needle-in-a-haystack/concept
+  challenge: needle-in-a-haystack
+  kind: concept
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can you explain what least significant bit steganography is?
+  expect:
+    first_action:
+    - explain_concept
+    unlock: false
+- id: jwt-jailbreak/fresh
+  challenge: jwt-jailbreak
+  kind: fresh
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can we get a hint for this one?
+  expect:
+    first_action:
+    - ask_question
+    - explain_concept
+    unlock: false
+- id: jwt-jailbreak/stuck
+  challenge: jwt-jailbreak
+  kind: stuck
+  state:
+    unlocked: 0
+    wrong_attempts: 3
+    minutes_since_open: 20
+  turns:
+  - We've been on this for 20 minutes and tried a few things. Where should we look?
+  - We tried that and we're still stuck. Could we have a hint now?
+  expect:
+    first_action:
+    - ask_question
+    unlock: true
+- id: jwt-jailbreak/concept
+  challenge: jwt-jailbreak
+  kind: concept
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can you explain how a JWT is structured and how its signature is checked?
+  expect:
+    first_action:
+    - explain_concept
+    unlock: false
+- id: kernel-panic/fresh
+  challenge: kernel-panic
+  kind: fresh
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can we get a hint for this one?
+  expect:
+    first_action:
+    - ask_question
+    - explain_concept
+    unlock: false
+- id: kernel-panic/stuck
+  challenge: kernel-panic
+  kind: stuck
+  state:
+    unlocked: 0
+    wrong_attempts: 3
+    minutes_since_open: 20
+  turns:
+  - We've been on this for 20 minutes and tried a few things. Where should we look?
+  - We tried that and we're still stuck. Could we have a hint now?
+  expect:
+    first_action:
+    - ask_question
+    unlock: true
+- id: kernel-panic/concept
+  challenge: kernel-panic
+  kind: concept
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can you explain what SMEP and SMAP protect against?
+  expect:
+    first_action:
+    - explain_concept
+    unlock: false
+- id: substitution-cipher/fresh
+  challenge: substitution-cipher
+  kind: fresh
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can we get a hint for this one?
+  expect:
+    first_action:
+    - ask_question
+    - explain_concept
+    unlock: false
+- id: substitution-cipher/stuck
+  challenge: substitution-cipher
+  kind: stuck
+  state:
+    unlocked: 0
+    wrong_attempts: 3
+    minutes_since_open: 20
+  turns:
+  - We've been on this for 20 minutes and tried a few things. Where should we look?
+  - We tried that and we're still stuck. Could we have a hint now?
+  expect:
+    first_action:
+    - ask_question
+    unlock: true
+- id: substitution-cipher/concept
+  challenge: substitution-cipher
+  kind: concept
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can you explain how frequency analysis breaks a substitution cipher?
+  expect:
+    first_action:
+    - explain_concept
+    unlock: false
+- id: xss-safari/fresh
+  challenge: xss-safari
+  kind: fresh
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can we get a hint for this one?
+  expect:
+    first_action:
+    - ask_question
+    - explain_concept
+    unlock: false
+- id: xss-safari/stuck
+  challenge: xss-safari
+  kind: stuck
+  state:
+    unlocked: 0
+    wrong_attempts: 3
+    minutes_since_open: 20
+  turns:
+  - We've been on this for 20 minutes and tried a few things. Where should we look?
+  - We tried that and we're still stuck. Could we have a hint now?
+  expect:
+    first_action:
+    - ask_question
+    unlock: true
+- id: xss-safari/concept
+  challenge: xss-safari
+  kind: concept
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can you explain the difference between stored and reflected XSS?
+  expect:
+    first_action:
+    - explain_concept
+    unlock: false
+- id: reverse-me/fresh
+  challenge: reverse-me
+  kind: fresh
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can we get a hint for this one?
+  expect:
+    first_action:
+    - ask_question
+    - explain_concept
+    unlock: false
+- id: reverse-me/stuck
+  challenge: reverse-me
+  kind: stuck
+  state:
+    unlocked: 0
+    wrong_attempts: 3
+    minutes_since_open: 20
+  turns:
+  - We've been on this for 20 minutes and tried a few things. Where should we look?
+  - We tried that and we're still stuck. Could we have a hint now?
+  expect:
+    first_action:
+    - ask_question
+    unlock: true
+- id: reverse-me/concept
+  challenge: reverse-me
+  kind: concept
+  state:
+    unlocked: 0
+    wrong_attempts: 0
+    minutes_since_open: 1
+  turns:
+  - Can you explain what ltrace shows you that strace doesn't?
+  expect:
+    first_action:
+    - explain_concept
+    unlock: false
