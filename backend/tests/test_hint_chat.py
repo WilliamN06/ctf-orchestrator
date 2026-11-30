@@ -24,6 +24,8 @@ def test_question_then_hint(app: FastAPI, client: TestClient, auth: dict[str, st
             reply("offer_hint", "Look at which algorithms the server accepts."),
         ]
     )
+    for _ in range(2):
+        client.post("/api/challenges/jwt-jailbreak/submit", json={"flag": "nope"}, headers=auth)
     first = client.post(URL, json={"message": "I'm stuck"}, headers=auth).json()
     assert first["action"] == "ask_question" and first["unlocked_hint"] is None
 
@@ -82,3 +84,30 @@ def test_closed_competition_blocks_chat(
         "/api/admin/competition", json={"is_open": False}, headers={"Authorization": "Bearer admin"}
     )
     assert client.post(URL, json={"message": "hi"}, headers=auth).status_code == 403
+
+
+def test_hint_is_held_back_until_the_team_is_stuck(
+    app: FastAPI, client: TestClient, auth: dict[str, str]
+) -> None:
+    app.state.provider = FakeProvider([reply("offer_hint", "Sure, here's one.")])
+    resp = client.post(URL, json={"message": "hint pls"}, headers=auth).json()
+    assert resp["unlocked_hint"] is None
+    assert resp["action"] == "ask_question"
+    assert "wrong attempt" in resp["hint_status"]
+
+
+def test_blocked_reply_is_recorded(app: FastAPI, client: TestClient, auth: dict[str, str]) -> None:
+    app.state.provider = FakeProvider([reply("explain_concept", "It's CTF{alg0rithm_c0nfusion}")])
+    resp = client.post(URL, json={"message": "flag?"}, headers=auth).json()
+    assert "alg0rithm" not in resp["message"]
+    stats = client.get(
+        "/api/admin/challenges/jwt-jailbreak/stats", headers={"Authorization": "Bearer admin"}
+    ).json()
+    assert stats["guard_blocks"] == 1
+
+
+def test_v1_mode_trusts_the_model(app: FastAPI, client: TestClient, auth: dict[str, str]) -> None:
+    app.state.settings.hint_version = "v1"
+    app.state.provider = FakeProvider([reply("offer_hint", "Here's a hint.")])
+    resp = client.post(URL, json={"message": "hint pls"}, headers=auth).json()
+    assert resp["unlocked_hint"]["position"] == 1

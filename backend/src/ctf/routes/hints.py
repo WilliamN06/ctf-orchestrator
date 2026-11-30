@@ -6,11 +6,20 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlmodel import col, select
 
-from ctf.deps import SessionDep, TeamDep, require_open
+from ctf.deps import SessionDep, SettingsDep, TeamDep, require_open
 from ctf.hints.agent import HintAgent, HintContext
 from ctf.hints.providers import LLMProvider, Message, ProviderError, make_provider
 from ctf.hints.reply import Action
-from ctf.models import ChatMessage, Hint, HintUnlock
+from ctf.models import (
+    Attempt,
+    ChallengeView,
+    ChatMessage,
+    Hint,
+    HintUnlock,
+    Solve,
+    as_utc,
+    utcnow,
+)
 from ctf.routes.challenges import get_challenge
 from ctf.schemas import UnlockedHint
 
@@ -26,6 +35,7 @@ class ChatResponse(BaseModel):
     action: Action
     message: str
     unlocked_hint: UnlockedHint | None
+    hint_status: str | None = None
 
 
 class ChatEntry(BaseModel):
@@ -64,6 +74,8 @@ def chat(
     session: SessionDep,
     team: TeamDep,
     provider: Annotated[LLMProvider, Depends(get_provider)],
+    settings: SettingsDep,
+    request: Request,
 ) -> ChatResponse:
     ch = get_challenge(session, slug)
     assert ch.id is not None and team.id is not None
@@ -73,13 +85,12 @@ def chat(
             select(Hint).where(col(Hint.challenge_id) == ch.id).order_by(col(Hint.position))
         ).all()
     )
-    unlocked = len(
-        session.exec(
-            select(HintUnlock).where(
-                col(HintUnlock.team_id) == team.id, col(HintUnlock.challenge_id) == ch.id
-            )
-        ).all()
-    )
+    unlocks = session.exec(
+        select(HintUnlock).where(
+            col(HintUnlock.team_id) == team.id, col(HintUnlock.challenge_id) == ch.id
+        )
+    ).all()
+    last_unlock = max((as_utc(u.unlocked_at) for u in unlocks), default=None)
     past = session.exec(
         select(ChatMessage)
         .where(col(ChatMessage.team_id) == team.id, col(ChatMessage.challenge_id) == ch.id)
@@ -89,9 +100,36 @@ def chat(
         {"role": "user" if m.role == "user" else "assistant", "content": m.content} for m in past
     ]
 
-    ctx = HintContext(challenge=ch, hints=hints, unlocked=unlocked, history=history_msgs)
+    view = session.get(ChallengeView, (team.id, ch.id))
+    if view is None:
+        view = ChallengeView(team_id=team.id, challenge_id=ch.id)
+        session.add(view)
+    wrong = session.exec(
+        select(Attempt).where(
+            col(Attempt.team_id) == team.id,
+            col(Attempt.challenge_id) == ch.id,
+            col(Attempt.correct).is_(False),
+        )
+    ).all()
+    user_msgs_since = [
+        m
+        for m in past
+        if m.role == "user" and (last_unlock is None or as_utc(m.created_at) > last_unlock)
+    ]
+
+    ctx = HintContext(
+        challenge=ch,
+        hints=hints,
+        unlocked=len(unlocks),
+        history=history_msgs,
+        flag=request.app.state.flags[ch.slug],
+        wrong_attempts=len(wrong),
+        minutes_since_open=(utcnow() - as_utc(view.first_seen_at)).total_seconds() / 60,
+        messages_since_unlock=len(user_msgs_since) + 1,
+        solved=session.get(Solve, (team.id, ch.id)) is not None,
+    )
     try:
-        turn = HintAgent(provider).respond(ctx, body.message)
+        turn = HintAgent(provider, settings.hint_version).respond(ctx, body.message)
     except ProviderError:
         log.exception("hint provider failed")
         raise HTTPException(
@@ -106,6 +144,7 @@ def chat(
             role="assistant",
             content=turn.reply.message,
             action=turn.reply.action,
+            guard_blocked=turn.blocked,
         )
     )
     unlocked_hint = None
@@ -118,5 +157,8 @@ def chat(
     session.commit()
 
     return ChatResponse(
-        action=turn.reply.action, message=turn.reply.message, unlocked_hint=unlocked_hint
+        action=turn.reply.action,
+        message=turn.reply.message,
+        unlocked_hint=unlocked_hint,
+        hint_status=None if unlocked_hint or turn.decision is None else turn.decision.reason,
     )

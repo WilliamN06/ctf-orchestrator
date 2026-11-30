@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     submit_limit: int = 10
     submit_window_seconds: int = 60
 
+    hint_version: Literal["v1", "v2"] = "v2"
     llm_provider: Literal["anthropic", "ollama", "fake"] = "anthropic"
     anthropic_api_key: str | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
     anthropic_model: str = "claude-haiku-5-5"
