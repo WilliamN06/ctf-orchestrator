@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      CTF_FLAG_SECRET: ${CTF_FLAG_SECRET:?set CTF_FLAG_SECRET in .env}
+      CTF_ADMIN_SECRET: ${CTF_ADMIN_SECRET:?set CTF_ADMIN_SECRET in .env}
+      CTF_LLM_PROVIDER: ${CTF_LLM_PROVIDER:-anthropic}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Ollama running on the host machine
+      CTF_OLLAMA_URL: ${CTF_OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ctf-data:/data
+
+  frontend:
+    build: frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  ctf-data:
