@@ -20,6 +20,10 @@ class TeamPublic(BaseModel):
     country: str
 
 
+class TeamMe(TeamPublic):
+    solved: list[str]
+
+
 class ChallengeSummary(BaseModel):
     slug: str
     name: str

@@ -1,9 +1,10 @@
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy.exc import IntegrityError
+from sqlmodel import col, select
 
 from ctf.deps import SessionDep, TeamDep
-from ctf.models import Team
-from ctf.schemas import TeamCreate, TeamCreated, TeamPublic
+from ctf.models import Challenge, Solve, Team
+from ctf.schemas import TeamCreate, TeamCreated, TeamMe
 from ctf.security import hash_token, new_token
 
 router = APIRouter(prefix="/api/teams", tags=["teams"])
@@ -26,6 +27,11 @@ def register(body: TeamCreate, session: SessionDep) -> TeamCreated:
 
 
 @router.get("/me")
-def me(team: TeamDep) -> TeamPublic:
+def me(team: TeamDep, session: SessionDep) -> TeamMe:
     assert team.id is not None
-    return TeamPublic(id=team.id, name=team.name, country=team.country)
+    solved = session.exec(
+        select(Challenge.slug)
+        .join(Solve, col(Solve.challenge_id) == col(Challenge.id))
+        .where(col(Solve.team_id) == team.id)
+    ).all()
+    return TeamMe(id=team.id, name=team.name, country=team.country, solved=sorted(solved))

@@ -27,3 +27,9 @@ def test_me_requires_valid_token(client: TestClient, auth: dict[str, str]) -> No
     assert client.get("/api/teams/me").status_code == 401
     bad = {"Authorization": "Bearer nope"}
     assert client.get("/api/teams/me", headers=bad).status_code == 401
+
+
+def test_me_lists_solved_challenges(client: TestClient, auth: dict[str, str]) -> None:
+    assert client.get("/api/teams/me", headers=auth).json()["solved"] == []
+    client.post("/api/challenges/reverse-me/submit", json={"flag": "CTF{ghidra_g0d}"}, headers=auth)
+    assert client.get("/api/teams/me", headers=auth).json()["solved"] == ["reverse-me"]
