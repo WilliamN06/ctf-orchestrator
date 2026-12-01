@@ -1,0 +1,35 @@
+name: Live evals
+
+# Calls a real model, so it only runs when started by hand from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Hint assistant version
+        type: choice
+        options: [v2, v1]
+        default: v2
+      limit:
+        description: Cases per dataset (blank for all)
+        required: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "backend[dev]"
+      - name: Run evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          args="--version ${{ inputs.version }} --provider anthropic --no-cache"
+          if [ -n "${{ inputs.limit }}" ]; then args="$args --limit ${{ inputs.limit }}"; fi
+          python evals/run_evals.py $args | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-${{ inputs.version }}
+          path: evals/results/
