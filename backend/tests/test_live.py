@@ -31,3 +31,10 @@ def test_wrong_flag_does_not_push(client: TestClient) -> None:
         )
         # the next message is the solve, not something from the wrong guess
         assert ws.receive_json()["data"][0]["solves"] == 1
+
+
+def test_new_team_is_announced(client: TestClient) -> None:
+    with client.websocket_connect("/ws/scoreboard") as ws:
+        assert ws.receive_json()["data"] == []
+        register(client, "late joiners")
+        assert ws.receive_json()["data"][0]["name"] == "late joiners"

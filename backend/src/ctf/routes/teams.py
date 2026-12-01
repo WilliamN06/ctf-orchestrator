@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import col, select
 
@@ -11,7 +11,9 @@ router = APIRouter(prefix="/api/teams", tags=["teams"])
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def register(body: TeamCreate, session: SessionDep) -> TeamCreated:
+def register(
+    body: TeamCreate, session: SessionDep, request: Request, background: BackgroundTasks
+) -> TeamCreated:
     token = new_token()
     team = Team(name=body.name.strip(), country=body.country, token_hash=hash_token(token))
     session.add(team)
@@ -22,6 +24,7 @@ def register(body: TeamCreate, session: SessionDep) -> TeamCreated:
         raise HTTPException(status.HTTP_409_CONFLICT, "Team name already taken") from None
     session.refresh(team)
     assert team.id is not None
+    background.add_task(request.app.state.broadcaster.send_scoreboard, request.app.state.engine)
     # the token is only ever returned here; we keep a hash
     return TeamCreated(id=team.id, name=team.name, token=token)
 
